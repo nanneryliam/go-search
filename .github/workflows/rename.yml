@@ -1,0 +1,23 @@
+name: use-latest-index
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html with any newly uploaded index*.html
+        run: |
+          f=$(ls -t index*.html 2>/dev/null | grep -v '^index.html$' | head -1 || true)
+          if [ -n "$f" ]; then
+            mv -f "$f" index.html
+            rm -f index*.html.bak
+            for x in index*.html; do [ "$x" != "index.html" ] && rm -f "$x"; done
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add -A
+            git commit -m "Use latest index" && git push
+          fi
