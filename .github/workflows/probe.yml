@@ -1,0 +1,26 @@
+name: probe-gohub
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch test pages
+        run: |
+          mkdir -p probe
+          : > probe/summary.txt
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+          get() { code=$(curl -sL -m 45 -A "$UA" -o "probe/$1.html" -w "%{http_code}" "$2"); echo "$1 status=$code bytes=$(wc -c < probe/$1.html)" >> probe/summary.txt; }
+          get boss_gmax_inteleon https://db.pokemongohub.net/pokemon/818-Gigantamax/counters-max-battles
+          get type_water https://db.pokemongohub.net/pokemon-list/best-dynamax-per-type/water
+          get type_grass https://db.pokemongohub.net/pokemon-list/best-dynamax-per-type/grass
+          get pokebattler_inteleon https://www.pokebattler.com/raids/INTELEON_GIGANTAMAX
+      - name: Save results
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add probe
+          git commit -m "probe results" || true
+          git push
