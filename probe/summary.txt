@@ -1,4 +1,0 @@
-boss_gmax_inteleon status=200 bytes=318668
-type_water status=200 bytes=314497
-type_grass status=200 bytes=282317
-pokebattler_inteleon status=200 bytes=62110
